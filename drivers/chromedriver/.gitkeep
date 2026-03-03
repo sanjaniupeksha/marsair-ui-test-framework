@@ -1,0 +1,3 @@
+# This file ensures the chromedriver directory is tracked in git
+# The actual chromedriver executable is in win64/ subdirectory
+

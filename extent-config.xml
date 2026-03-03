@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extentreports>
+    <configuration>
+        <reportName>Automation Framework Extent Report</reportName>
+        <theme>standard</theme>
+        <encoding>utf-8</encoding>
+        <protocol>https</protocol>
+        <timelineEnabled>true</timelineEnabled>
+        <offlineMode>false</offlineMode>
+        <documentTitle>Test Automation Report</documentTitle>
+        <charts>
+            <enable>true</enable>
+            <configuration>bar</configuration>
+        </charts>
+    </configuration>
+</extentreports>
