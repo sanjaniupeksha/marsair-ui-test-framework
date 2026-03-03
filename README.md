@@ -781,6 +781,19 @@ Scenario: Open home page and verify title
 - [SLF4J](https://www.slf4j.org/)
 - [WebDriverManager](https://github.com/bonigarcia/webdrivermanager)
 
+## Branch Rules
+
+1. Never push directly to main, SIT, or UAT.
+2. Always create branches from SIT.
+3. Branch naming must follow:
+
+   feature/<description>
+   bugfix/<description>
+   hotfix/<description>
+
+4. Merge requests must target SIT.
+5. Only Maintainers promote SIT → UAT → main.
+
 ---
 
 **Last Updated**: February 25, 2026
