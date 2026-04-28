@@ -46,4 +46,4 @@ Feature: Participants Absence Requests
     Then  user approves created Absence request
     Examples:
       | CourseName     | Watch    | Participant       | Reason   | Remarks                  | Incident      | CourseCode  |
-      | SJU_21_04_2025 | Leonidas | PARTICIANT SJU262 | Personal | Added By Test Automation | Med - Bob Lee | SJU21042025 |000000000000000000000000
+      | SJU_21_04_2025 | Leonidas | PARTICIANT SJU262 | Personal | Added By Test Automation | Med - Bob Lee | SJU21042025 |

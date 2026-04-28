@@ -1,5 +1,3 @@
-Feature: Sample UI feature
-
 Feature: BroadCastMessages
 
   @Sanity
@@ -18,5 +16,6 @@ Feature: BroadCastMessages
     Examples:
       | Title              | Content                       | Users                           |
       | Title_BroadCastMsg | Message Content by Automation | testuserabc1,Sophie,Tommy,Sammy |
+
 
 

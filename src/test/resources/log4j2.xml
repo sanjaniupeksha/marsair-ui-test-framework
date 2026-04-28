@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN">
+  <Properties>
+    <Property name="rootLevel">${sys:root.log.level:-WARN}</Property>
+    <Property name="appLevel">${sys:app.log.level:-WARN}</Property>
+    <Property name="consoleLevel">${sys:console.log.level:-WARN}</Property>
+    <Property name="fileLevel">${sys:file.log.level:-WARN}</Property>
+  </Properties>
   <Appenders>
     <Console name="Console" target="SYSTEM_OUT">
+      <ThresholdFilter level="${consoleLevel}" onMatch="ACCEPT" onMismatch="DENY"/>
       <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n"/>
     </Console>
     <RollingFile name="File" fileName="target/logs/test.log" filePattern="target/logs/test-%d{yyyy-MM-dd}-%i.log.gz">
+      <ThresholdFilter level="${fileLevel}" onMatch="ACCEPT" onMismatch="DENY"/>
       <PatternLayout>
         <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n</Pattern>
       </PatternLayout>
@@ -16,11 +24,19 @@
     </RollingFile>
   </Appenders>
   <Loggers>
-    <Root level="INFO">
+    <Root level="${rootLevel}">
       <AppenderRef ref="Console"/>
       <AppenderRef ref="File"/>
     </Root>
-    <Logger name="com.ioms" level="DEBUG" additivity="false">
+    <Logger name="com.st" level="${appLevel}" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="File"/>
+    </Logger>
+    <Logger name="org.openqa.selenium" level="WARN" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="File"/>
+    </Logger>
+    <Logger name="io.github.bonigarcia" level="WARN" additivity="false">
       <AppenderRef ref="Console"/>
       <AppenderRef ref="File"/>
     </Logger>

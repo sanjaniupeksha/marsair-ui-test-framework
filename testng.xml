@@ -1,21 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
-<suite name="Automation Suite" parallel="false" thread-count="1">
-    <test name="UI Tests">
-        <parameter name="env" value="sit"/>
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║              HYBRID PARALLEL EXECUTION MODEL                     ║
+  ║                                                                  ║
+  ║  Level 1 → TestNG runs <test> blocks in parallel (thread-count)  ║
+  ║  Level 2 → Inside each block, scenarios run in parallel          ║
+  ║            via @DataProvider(parallel=true)                      ║
+  ║            Thread count = data-provider-thread-count (below)     ║
+  ║                                                                  ║
+  ║  Admin Block  → Thread Group A                                   ║
+  ║    Scenario 1 → Thread 1  (own browser, own login)               ║
+  ║    Scenario 2 → Thread 2  (own browser, own login)               ║
+  ║                                                                  ║
+  ║  Dealer Block → Thread Group B                                   ║
+  ║    Scenario 3 → Thread 3  (own browser, own login)               ║
+  ║    Scenario 4 → Thread 4  (own browser, own login)               ║
+  ╚══════════════════════════════════════════════════════════════════╝
+
+  ┌─ Suite-level controls ────────────────────────────────────────────
+  │  thread-count               = how many <test> blocks run in parallel
+  │  data-provider-thread-count = how many scenarios run in parallel WITHIN each block
+  │                               1 = sequential (all scenarios on one thread, browser shared)
+  │                               4 = parallel   (4 scenarios at once, each with own browser)
+  └───────────────────────────────────────────────────────────────────
+
+  ┌─ Per-block <parameter> controls ──────────────────────────────────
+  │  parallel = true   → each scenario opens its own browser (parallel mode)
+  │  parallel = false  → all scenarios share ONE browser   (sequential mode)
+  │                      requires data-provider-thread-count="1" above
+  └───────────────────────────────────────────────────────────────────
+
+  HOW TO RUN:
+
+  Option A — Via testng.xml (mvn clean verify):
+    Configure all parameters below. No CLI flags needed.
+
+  Option B — Via CLI (overrides XML values):
+    mvn clean verify '-Dcucumber.filter.tags=@Sanity'
+                     -Denvironment=sit -Dbrowser=chrome -Dheadless=false -Drole=admin
+
+  PowerShell note: wrap -D flags containing @ or . in single quotes.
+-->
+
+<suite name="ST Automation Suite" parallel="tests" thread-count="1" data-provider-thread-count="1">
+
+    <!-- ═══ Block 1: Admin sanity tests ═══ -->
+    <test name="Admin Sanity Tests">
+        <parameter name="environment" value="sit"/>
+        <parameter name="browser"     value="chrome"/>
+        <parameter name="headless"    value="false"/>
+        <parameter name="role"        value="admin"/>
+        <parameter name="tags"        value="@Sanity"/>
+        <!--
+          parallel=true  → each scenario opens its own browser  (set data-provider-thread-count > 1)
+          parallel=false → all scenarios share ONE browser       (set data-provider-thread-count="1")
+        -->
+        <parameter name="parallel"    value="false"/>
         <classes>
-            <class name="com.ioms.runners.UICucumberTestRunner" />
+            <class name="com.st.runners.UICucumberTestRunner"/>
         </classes>
     </test>
 
-    <!-- API Tests disabled - only UI tests run with @test tag -->
+    <!-- ═══ Block 2: Dealer regression tests (runs in parallel with Block 1) ═══ -->
     <!--
-    <test name="API Tests">
-        <parameter name="env" value="uat"/>
+    <test name="Dealer Regression Tests">
+        <parameter name="environment" value="sit"/>
+        <parameter name="browser"     value="chrome"/>
+        <parameter name="headless"    value="false"/>
+        <parameter name="role"        value="dealer"/>
+        <parameter name="tags"        value="@Regression"/>
+        <parameter name="parallel"    value="true"/>
         <classes>
-            <class name="com.ioms.runners.APICucumberTestRunner" />
+            <class name="com.st.runners.UICucumberTestRunner"/>
         </classes>
     </test>
     -->
+
 </suite>
 
