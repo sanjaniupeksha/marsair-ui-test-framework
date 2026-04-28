@@ -84,7 +84,7 @@ public class BroadcastMessagesSteps {
         logger.info("All table headers verified successfully");
     }
 
-    @Given("user should see the sent message details added in the broadcast messages table")
+    @Then("user should see the sent message details added in the broadcast messages table")
     public void userShouldSeeTheSentMessageDetailsInTable() {
         logger.info("Step: Verify sent message details are displayed in table");
         initializePage();
@@ -123,8 +123,8 @@ public class BroadcastMessagesSteps {
         logger.info("Broadcast message sent successfully");
     }
 
-    @Then("user should be receive a web push notification")
-    public void userShouldBeReceiveAWebPushNotification() {
+    @Then("user should receive a web push notification")
+    public void userShouldReceiveAWebPushNotification() {
         logger.info("Step: Verify user receives web push notification with correct content");
         initializePage();
 
