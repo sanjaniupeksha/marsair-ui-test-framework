@@ -117,6 +117,7 @@ thread-count="2"  +  data-provider-thread-count="4"  +  parallel=true
 ```text
 mvn clean verify ...
   -> Surefire starts TestNG with testng.xml
+  When you run mvn clean verify, Maven's Surefire plugin reads testng.xml and hands it to TestNG.
   -> For each <test> block, TestNG creates a UICucumberTestRunner instance and calls setUpClass():
        our override sets cucumber.filter.tags from testng.xml <parameter name="tags">
          (skipped if -Dcucumber.filter.tags already set via CLI — CLI wins)

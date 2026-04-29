@@ -9,34 +9,30 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.DataProvider;
 
 /**
- * Single UI runner supporting the hybrid parallel model:
- *
- *   Level 1 – TestNG runs each <test> block in its own thread (parallel="tests").
- *   Level 2 – Inside each block, scenarios run in parallel (DataProvider parallel=true).
- *
- * Tag resolution per block: testng.xml <parameter name="tags"> → CLI -D flag (CLI wins)
- *
- * How tag filtering works:
- *   We override setUpClass so the tag is in System.setProperty BEFORE the parent
- *   creates the Cucumber runner — meaning Cucumber itself does all the filtering.
- *   No custom PickleWrapper logic needed.
+ * This class is your Cucumber + TestNG runner. It is the entry point that tells Maven/TestNG
+ * what tests to run, where features are, how to run them, and whether to run scenarios in parallel.
  */
 @CucumberOptions(
         features = "src/test/resources/features/ui",
         glue = "com.st",
         plugin = {"pretty", "json:target/cucumber-reports/UI-Cucumber.json",
-                  "html:target/cucumber-reports/html-report", "timeline:target/timeline"},
+                "html:target/cucumber-reports/html-report", "timeline:target/timeline"},
         monochrome = true
 )
 public class UICucumberTestRunner extends AbstractTestNGCucumberTests {
 
+
     /**
-     * Override parent's @BeforeClass so we can inject the per-block tag
-     * BEFORE super.setUpClass() creates the Cucumber runner instance.
-     * Cucumber reads cucumber.filter.tags during runner construction — so the
-     * property must be set here, not in a separate @BeforeClass that would
-     * fire after the parent's.
+     * Overrides parent setUpClass() to ensure tag filtering is available before
+     * the Cucumber runner is created.
+     * <p>
+     * If a tag is passed via CLI (-Dcucumber.filter.tags=...), that value is kept.
+     * If no CLI tag is provided, the method reads the "tags" parameter from
+     * testng.xml and sets it as a fallback.
+     * <p>
+     * This allows flexible execution from both Maven command line and TestNG XML.
      */
+
     @Override
     @BeforeClass(alwaysRun = true)
     public void setUpClass(ITestContext context) {
@@ -51,7 +47,6 @@ public class UICucumberTestRunner extends AbstractTestNGCucumberTests {
         super.setUpClass(context); // parent creates the Cucumber runner — tag already set
     }
 
-    /** Each scenario gets its own thread → own browser, own login, own config. */
     @Override
     @DataProvider(parallel = true)
     public Object[][] scenarios() {

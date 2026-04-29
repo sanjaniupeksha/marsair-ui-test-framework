@@ -7,16 +7,11 @@ import org.testng.ITestResult;
 import org.testng.Reporter;
 
 import java.io.InputStream;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 /**
  * Manages environment-specific configuration per thread (ThreadLocal).
- * Runtime values are resolved once at thread init: XML param -> JVM -D -> default.
  * Usage: ConfigManager.initializeForCurrentThread() called from Hooks before each scenario.
  */
 public class ConfigManager {
@@ -26,8 +21,6 @@ public class ConfigManager {
     private static final String DEFAULT_BROWSER = "chrome";
     private static final String DEFAULT_LOGIN_ROLE = "admin";
 
-    private static final AtomicInteger rolePoolIndex = new AtomicInteger(0);
-
     private static final Properties defaultProperties = new Properties();
     private static final String baseEnv;
 
@@ -36,6 +29,7 @@ public class ConfigManager {
     private static final ThreadLocal<String> threadBrowser = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> threadHeadless = new ThreadLocal<>();
     private static final ThreadLocal<String> threadLoginRole = new ThreadLocal<>();
+    // make sure first its initialized to false, not null, to avoid NPE when checking Boolean.TRUE.equals()
     private static final ThreadLocal<Boolean> threadInitialized = ThreadLocal.withInitial(() -> false);
 
     static {
@@ -52,16 +46,14 @@ public class ConfigManager {
     public static void initializeForCurrentThread() {
         if (Boolean.TRUE.equals(threadInitialized.get())) return;
 
-        String env      = resolveRuntimeValue("environment", baseEnv);
-        String browser  = resolveRuntimeValue("browser", DEFAULT_BROWSER);
-        boolean headless = Boolean.parseBoolean(resolveRuntimeValue("headless", "false"));
-        String role     = resolveLoginRole(resolveRuntimeValue("role", "auto"));
+        String env      = resolve("environment", baseEnv);
+        String browser  = resolve("browser",      DEFAULT_BROWSER);
+        boolean headless = Boolean.parseBoolean(resolve("headless", "false"));
+        String role     = resolve("role", DEFAULT_LOGIN_ROLE).toLowerCase();
 
         Properties props = new Properties();
-        if (env.equals(baseEnv)) {
-            props.putAll(defaultProperties);
-        } else {
-            loadPropertiesForEnv(env, props);
+        if (!env.equals(baseEnv)) {
+            loadPropertiesForEnv(env, props);  // baseEnv: getProperty() already falls back to defaultProperties
         }
 
         threadProperties.set(props);
@@ -75,6 +67,7 @@ public class ConfigManager {
                 Thread.currentThread().getId(), env, browser, headless, role);
     }
 
+    // loads properties for the specified env into the provided props object, which should be thread-local.
     private static void loadPropertiesForEnv(String env, Properties props) {
         Objects.requireNonNull(env);
         props.clear();
@@ -102,59 +95,28 @@ public class ConfigManager {
 
     // --- Runtime value resolution ---
 
-    private static String resolveRuntimeValue(String key, String defaultValue) {
-        String fromXml = getXmlParameter(key);
-        if (fromXml != null && !fromXml.isBlank()) return fromXml.trim();
-        String fromSys = System.getProperty(key);
-        if (fromSys != null && !fromSys.isBlank()) return fromSys.trim();
+    /** CLI -D flag → testng.xml <parameter> → hardcoded default. */
+    private static String resolve(String key, String defaultValue) {
+        String fromCli = System.getProperty(key);
+        if (fromCli != null && !fromCli.isBlank()) return fromCli.trim();
+        // read parameter from the currently executing <test> block in testng.xml (thread-local via TestNG Reporter)
+        try {
+            ITestResult result = Reporter.getCurrentTestResult();
+            if (result != null && result.getTestContext() != null
+                    && result.getTestContext().getCurrentXmlTest() != null) {
+                String v = result.getTestContext().getCurrentXmlTest().getParameter(key);
+                if (v != null && !v.isBlank()) return v.trim();
+            }
+        } catch (Exception ignored) {}
         return defaultValue;
     }
 
-    private static String getXmlParameter(String key) {
-        try {
-            ITestResult result = Reporter.getCurrentTestResult();
-            if (result != null && result.getTestContext() != null && result.getTestContext().getCurrentXmlTest() != null) {
-                return result.getTestContext().getCurrentXmlTest().getParameter(key);
-            }
-        } catch (Exception ignored) {}
-        return null;
-    }
-
-    private static String resolveLoginRole(String requested) {
-        if (requested != null && !requested.isBlank() && !"auto".equalsIgnoreCase(requested.trim())) {
-            return requested.trim().toLowerCase();
-        }
-        // Try pool of roles for parallel runs
-        String pool = firstNonBlank(System.getProperty("roles"), System.getProperty("user.roles"));
-        if (pool != null) {
-            List<String> roles = Arrays.stream(pool.split(","))
-                    .map(String::trim).filter(s -> !s.isBlank()).collect(Collectors.toList());
-            if (!roles.isEmpty()) {
-                return roles.get(Math.floorMod(rolePoolIndex.getAndIncrement(), roles.size())).toLowerCase();
-            }
-        }
-        return DEFAULT_LOGIN_ROLE;
-    }
-
-    // --- Execution mode ---
-
     /**
-     * Returns true  → parallel mode: each scenario owns its own browser (quit + reset after every scenario).
-     * Returns false → sequential mode: all scenarios share one browser (browser stays open between scenarios).
-     *
      * Controlled by testng.xml <parameter name="parallel" value="true/false"/>
      * or CLI -Dparallel=false. Default is true (parallel).
-     *
-     * Sequential mode also requires parallel.threads=1 so all scenarios stay on the same thread
-     * and share the same ThreadLocal driver. Use: mvn clean verify '-Dparallel.threads=1' -Dparallel=false
-     */
+      */
     public static boolean isParallelMode() {
-        // CLI -Dparallel takes priority (same as tags behaviour), then XML param, then default true
-        String fromSys = System.getProperty("parallel");
-        if (fromSys != null && !fromSys.isBlank()) {
-            return !"false".equalsIgnoreCase(fromSys.trim());
-        }
-        return !"false".equalsIgnoreCase(resolveRuntimeValue("parallel", "true"));
+        return !"false".equalsIgnoreCase(resolve("parallel", "true"));
     }
 
     // --- Public getters ---
@@ -176,8 +138,7 @@ public class ConfigManager {
     }
 
     public static boolean isHeadless() {
-        Boolean h = threadHeadless.get();
-        return h != null ? h : false;
+        return Boolean.TRUE.equals(threadHeadless.get());
     }
 
     public static String getLoginRole() {
@@ -204,10 +165,6 @@ public class ConfigManager {
         return Integer.parseInt(v != null ? v : "2");
     }
 
-    public static int getWdGlobalWait() {
-        String v = firstNonBlank(getProperty("webdriver.globalWait"), getProperty("wdm.globalWait"));
-        return Integer.parseInt(v != null ? v : "30");
-    }
 
     public static String getProperty(String key) {
         Objects.requireNonNull(key);
@@ -236,6 +193,6 @@ public class ConfigManager {
         threadBrowser.remove();
         threadHeadless.remove();
         threadLoginRole.remove();
-        threadProperties.get().clear();
+        threadProperties.remove();
     }
 }

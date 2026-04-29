@@ -23,16 +23,15 @@ public class Hooks {
     @Before(order = 1)
     public void beforeScenario() {
         SoftAssertionUtil.clearErrors();
-        logger.info("=== Scenario starting | env={} url={} browser={} headless={} role={} ===",
-                ConfigManager.getEnv(), ConfigManager.getBaseUrl(),
-                ConfigManager.getBrowser(), ConfigManager.isHeadless(), ConfigManager.getLoginRole());
-    }
+     }
 
     @Before(order = 2)
     public void initializeDriver() {
         if (DriverFactory.isDriverValid()) {
             return; // Reuse existing session
         }
+        // If the driver is not valid, it means the browser was closed unexpectedly.
+        // Clear login status to force a fresh login in the next step.
         if (DriverFactory.isUserLoggedIn()) {
             logger.warn("Browser closed unexpectedly - creating new session");
             DriverFactory.clearLoginStatus();
@@ -40,6 +39,10 @@ public class Hooks {
         DriverFactory.setDriver(ConfigManager.getBrowser());
     }
 
+    // login is performed in @Before so that
+    // 1. in parallel mode, each scenario gets a fresh login session and doesn't interfere with others. No need to call login repeatedly inside.
+    // 2. in sequential mode, login is performed only once for the first scenario, then reused for subsequent scenarios on the same thread, saving time.
+    // But if an unexpected browser closure happens, the isDriverValid() check will trigger a new session creation and the isUserLoggedIn() check will trigger a new login, so the thread can recover and continue without manual intervention.
     @Before(order = 3)
     public void performLogin() {
         if (DriverFactory.isUserLoggedIn()) {
@@ -72,39 +75,25 @@ public class Hooks {
     public void afterScenario(Scenario scenario) {
         String name = scenario.getName();
         try {
-            if (scenario.isFailed()) {
-                logger.error("❌ FAILED: {}", name);
-                captureScreenshot(scenario);
-            } else {
-                logger.info("✅ PASSED: {}", name);
-                try {
-                    SoftAssertionUtil.assertAll();
-                } catch (AssertionError e) {
-                    captureScreenshot(scenario);
-                    throw e;
-                }
-                ScreenshotUtil.capturePassedScreenshot(name);
-            }
+            // Check soft assertions first — may turn a "passed" scenario into a failure
+            // assertAll will throw an AssertionError if any soft assertion failed, which we catch to log and capture screenshot before re-throwing
+            SoftAssertionUtil.assertAll();
+
+            // If we reach here, scenario passed with no soft assertion failures
+            logger.info("✅ PASSED: {}", name);
+            ScreenshotUtil.capturePassedScreenshot(name);
+
+        } catch (AssertionError e) {
+            logger.error("❌ FAILED: {}", name);
+            ScreenshotUtil.captureFailedScreenshot(name);
+            throw e;
+
         } finally {
             SoftAssertionUtil.clearErrors();
             if (ConfigManager.isParallelMode()) {
-                // Parallel mode: each scenario owns its browser — quit and reset so the
-                // thread is clean before TestNG hands it to the next scenario.
                 DriverFactory.quitCurrentThreadDriver();
                 ConfigManager.resetThreadConfig();
             }
-            // Sequential mode: browser and config stay alive.
-            // @Before(order=2) isDriverValid() check reuses the open browser.
-            // @Before(order=3) isUserLoggedIn() check skips re-login.
-            // @AfterClass in the runner calls quitAllDrivers() for final cleanup.
-        }
-    }
-
-    private void captureScreenshot(Scenario scenario) {
-        try {
-            ScreenshotUtil.captureFailedScreenshot(scenario.getName());
-        } catch (Exception e) {
-            logger.warn("Screenshot capture failed: {}", e.getMessage());
         }
     }
 }

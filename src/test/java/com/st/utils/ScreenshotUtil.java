@@ -58,7 +58,7 @@ public class ScreenshotUtil {
                 return null;
             }
 
-            // Create screenshots directory if it doesn't exist
+            // Create screenshots directory if it doesn't exist in the folder structure
             File screenshotDir = new File(SCREENSHOT_DIR);
             if (!screenshotDir.exists()) {
                 if (screenshotDir.mkdirs()) {
@@ -99,9 +99,6 @@ public class ScreenshotUtil {
     /**
      * Captures a screenshot after a failed scenario.
      * Filename includes "FAILED" prefix for easy identification.
-     *
-     * @param scenarioName Name of the failed scenario
-     * @return Path to the saved screenshot file, or null if capture failed
      */
     public static String captureFailedScreenshot(String scenarioName) {
         String failedScenarioName = "FAILED_" + scenarioName;
@@ -111,9 +108,6 @@ public class ScreenshotUtil {
     /**
      * Captures a screenshot after a passed scenario.
      * Filename includes "PASSED" prefix for easy identification.
-     *
-     * @param scenarioName Name of the passed scenario
-     * @return Path to the saved screenshot file, or null if capture failed
      */
     public static String capturePassedScreenshot(String scenarioName) {
         String passedScenarioName = "PASSED_" + scenarioName;
