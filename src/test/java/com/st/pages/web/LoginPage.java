@@ -1,4 +1,4 @@
-package com.st.pages.ui;
+package com.st.pages.web;
 
 import com.st.utils.SeleniumUtils;
 import com.st.utils.SoftAssertionUtil;
@@ -110,6 +110,7 @@ public class LoginPage {
                 "arguments[0].scrollIntoView({block: 'center'});", driver.findElement(logoutButton)
         );
         SeleniumUtils.clickElement(logoutButton);
+        SeleniumUtils.sleep(1000); // Wait for dialog animation to complete
         SoftAssertionUtil.assertTrue(driver.findElement(logoutTitle).isDisplayed(), "Logout dialog title should be present");
         SoftAssertionUtil.assertTrue(driver.findElements(logoutMessage).size() == 1, "Logout confirmation message title should be present");
 

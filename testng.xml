@@ -51,7 +51,7 @@
         <parameter name="environment" value="sit"/>
         <parameter name="browser"     value="chrome"/>
         <parameter name="headless"    value="false"/>
-        <parameter name="role"        value="admin"/>
+        <parameter name="role"        value="Programmes_Development"/>
         <parameter name="tags"        value="@Sanity"/>
         <!--
           parallel=true  → each scenario opens its own browser  (set data-provider-thread-count > 1)

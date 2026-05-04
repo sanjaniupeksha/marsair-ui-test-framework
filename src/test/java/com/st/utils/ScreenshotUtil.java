@@ -1,7 +1,6 @@
 package com.st.utils;
 
-import com.st.core.ConfigManager;
-import com.st.core.DriverFactory;
+import com.st.core.driverFactory;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -52,7 +51,7 @@ public class ScreenshotUtil {
     public static String captureScreenshot(String scenarioName) {
         try {
             // Check if driver exists
-            WebDriver driver = DriverFactory.getDriver();
+            WebDriver driver = driverFactory.getDriver();
             if (driver == null) {
                 logger.warn("WebDriver is null, cannot capture screenshot");
                 return null;
@@ -96,22 +95,7 @@ public class ScreenshotUtil {
         }
     }
 
-    /**
-     * Captures a screenshot after a failed scenario.
-     * Filename includes "FAILED" prefix for easy identification.
-     */
-    public static String captureFailedScreenshot(String scenarioName) {
-        String failedScenarioName = "FAILED_" + scenarioName;
-        return captureScreenshot(failedScenarioName);
-    }
 
-    /**
-     * Captures a screenshot after a passed scenario.
-     * Filename includes "PASSED" prefix for easy identification.
-     */
-    public static String capturePassedScreenshot(String scenarioName) {
-        String passedScenarioName = "PASSED_" + scenarioName;
-        return captureScreenshot(passedScenarioName);
-    }
+
 }
 

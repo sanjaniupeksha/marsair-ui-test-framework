@@ -1,4 +1,4 @@
-package com.st.pages.ui;
+package com.st.pages.web;
 
 import com.st.utils.SeleniumUtils;
 import org.openqa.selenium.By;

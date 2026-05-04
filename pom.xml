@@ -11,16 +11,11 @@
         <cucumber.version>7.11.0</cucumber.version>
         <restassured.version>5.3.0</restassured.version>
         <selenium.version>4.11.0</selenium.version>
-        <!-- Default values for test parameters -->
+        <!-- Default values for test parameters (used for CLI overrides only) -->
         <environment.param>sit</environment.param>
         <browser.param>chrome</browser.param>
         <headless.param>false</headless.param>
         <role.param>admin</role.param>
-        <!-- Expose overridable properties (can be overridden by -Denvironment=... on CLI). Defaults reference the _param values above. -->
-        <environment>${environment.param}</environment>
-        <browser>${browser.param}</browser>
-        <headless>${headless.param}</headless>
-        <role>${role.param}</role>
         <cucumber.report.json>UI-Cucumber.json</cucumber.report.json>
         <!-- Scenario parallelism. Matches data-provider-thread-count in testng.xml.
              Override from CLI: mvn clean verify '-Dparallel.threads=4' -->
@@ -146,15 +141,14 @@
                             <value>${parallel.threads}</value>
                         </property>
                     </properties>
-                    <systemPropertyVariables>
+                    <!-- ═══ Parameter Priority (handled by ConfigManager.resolve()) ═══
+                         1. CLI flags:     -Drole=dealer         (highest priority)
+                         2. testng.xml:    <parameter name="role" value="admin"/>
+                         3. Default:       Hardcoded in ConfigManager (lowest priority)
 
-                        <!-- Parameters: environment (or env), browser, headless, role -->
-                        <!-- These reference properties that can be overridden via -D on the mvn CLI. -->
-                        <environment>${environment}</environment>
-                        <browser>${browser}</browser>
-                        <headless>${headless}</headless>
-                        <role>${role}</role>
-                    </systemPropertyVariables>
+                         No systemPropertyVariables needed - testng.xml parameters work automatically!
+                         CLI overrides are passed directly: mvn clean verify -Drole=dealer
+                    -->
                     <testFailureIgnore>true</testFailureIgnore>
                 </configuration>
                 <executions>

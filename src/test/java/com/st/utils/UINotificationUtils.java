@@ -1,6 +1,6 @@
 package com.st.utils;
 
-import com.st.core.DriverFactory;
+import com.st.core.driverFactory;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <ul>
  *   <li>Supports both web and push notifications via injected JavaScript listeners.</li>
  *   <li>Allows starting/stopping listeners and checking/closing notifications by filter.</li>
- *   <li>Uses DriverFactory for driver access and SLF4J for logging.</li>
+ *   <li>Uses driverFactory for driver access and SLF4J for logging.</li>
  * </ul>
  * <b>When to use:</b> Use these helpers to test browser notifications sent by your web app.
  * <b>Example:</b>
@@ -55,7 +55,7 @@ public final class UINotificationUtils {
 
     // Get the current WebDriver from the framework
     private static WebDriver getDriver() {
-        return DriverFactory.getDriver();
+        return driverFactory.getDriver();
     }
 
     // Helper to execute JavaScript in the browser context

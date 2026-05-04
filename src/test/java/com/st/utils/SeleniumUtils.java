@@ -1,7 +1,7 @@
 package com.st.utils;
 
 import com.st.core.ConfigManager;
-import com.st.core.DriverFactory;
+import com.st.core.driverFactory;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -18,7 +18,7 @@ import java.time.Duration;
  * <ul>
  *   <li>Supports both By and WebElement for Page Object and PageFactory usage.</li>
  *   <li>Centralizes waits, clicks, JS actions, typing, hover, frame switching, etc.</li>
- *   <li>Uses DriverFactory and ConfigManager for driver and wait configuration.</li>
+ *   <li>Uses driverFactory and ConfigManager for driver and wait configuration.</li>
  *   <li>Uses SLF4J for logging.</li>
  * </ul>
  * <b>When to use:</b> Use these helpers in your page objects or step definitions to simplify Selenium code.
@@ -36,7 +36,7 @@ public final class SeleniumUtils {
         // utility
     }
     public static void waitForPageLoad() {
-        WebDriverWait wait = new WebDriverWait(DriverFactory.getDriver(), Duration.ofMillis(500));
+        WebDriverWait wait = new WebDriverWait(driverFactory.getDriver(), Duration.ofMillis(500));
 
         wait.until(webDriver ->
                 ((JavascriptExecutor) webDriver)
@@ -45,8 +45,9 @@ public final class SeleniumUtils {
         );
     }
 
+
     private static WebDriver getDriver() {
-        return DriverFactory.getDriver();
+        return driverFactory.getDriver();
     }
 
     private static WebDriverWait getWait() {
@@ -169,26 +170,19 @@ public final class SeleniumUtils {
         }
     }
 
-    public static boolean iselementavailable(By by) {
+    public static boolean iselementExist(By by) {
         return getDriver().findElements( by).size() >=1 ? true  : false;
     }
 
-    public static boolean isDisplayed(WebElement el) {
-        try {
-            return waitForVisible(el).isDisplayed();
-        } catch (TimeoutException e) {
-            return false;
-        }
+
+    public static void uploadInput( By element , String text ) {
+        WebElement ele = getDriver().findElement(element);
+        JavascriptExecutor js = (JavascriptExecutor) getDriver();
+        js.executeScript("arguments[0].style.opacity='1';", ele);
+
+        ele.sendKeys(text);
+
     }
 
-    // Frame switching
-    public static void switchToFrame(By by) {
-        WebElement frame = waitForVisible(by);
-        getDriver().switchTo().frame(frame);
-    }
-
-    public static void switchToDefault() {
-        getDriver().switchTo().defaultContent();
-    }
 
 }

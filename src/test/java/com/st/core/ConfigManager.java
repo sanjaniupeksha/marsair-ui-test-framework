@@ -21,7 +21,9 @@ public class ConfigManager {
     private static final String DEFAULT_BROWSER = "chrome";
     private static final String DEFAULT_LOGIN_ROLE = "admin";
 
-    private static final Properties defaultProperties = new Properties();
+    private static final Properties envProperties = new Properties();
+    private static final Properties commonProperties = new Properties();
+
     private static final String baseEnv;
 
     private static final ThreadLocal<Properties> threadProperties = ThreadLocal.withInitial(Properties::new);
@@ -36,20 +38,22 @@ public class ConfigManager {
         try {
             String envProp = System.getProperty("environment");
             baseEnv = (envProp != null && !envProp.isBlank()) ? envProp.trim() : DEFAULT_ENV;
-            loadPropertiesForEnv(baseEnv, defaultProperties);
+            loadPropertiesForEnv(baseEnv, envProperties);
+            loadCommonProperties(); // Load common properties once at startup
+
         } catch (Exception ex) {
             throw new RuntimeException("Failed to initialize ConfigManager", ex);
         }
     }
 
-    /** Called from Hooks @Before(order=0). Resolves config once per thread: XML param -> JVM -D -> default. */
+    /** Called from Hooks @Before(order=0). Resolves config once per thread: CLI -D -> XML param -> default. */
     public static void initializeForCurrentThread() {
         if (Boolean.TRUE.equals(threadInitialized.get())) return;
 
         String env      = resolve("environment", baseEnv);
         String browser  = resolve("browser",      DEFAULT_BROWSER);
         boolean headless = Boolean.parseBoolean(resolve("headless", "false"));
-        String role     = resolve("role", DEFAULT_LOGIN_ROLE).toLowerCase();
+        String role     = resolve("role", DEFAULT_LOGIN_ROLE);  // Keep original case for property lookup
 
         Properties props = new Properties();
         if (!env.equals(baseEnv)) {
@@ -90,6 +94,17 @@ public class ConfigManager {
 
         if (props.getProperty("base.url") == null || props.getProperty("base.url").isBlank()) {
             throw new RuntimeException("Missing required 'base.url' in " + envFile);
+        }
+    }
+
+    private static void loadCommonProperties() {
+        String commonFile = "config/common.properties";
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        try (InputStream is = cl.getResourceAsStream(commonFile)) {
+            if (is != null) { commonProperties.load(is); }
+            else { logger.warn("Common config file not found: {}", commonFile); }
+        } catch (Exception e) {
+            logger.warn("Failed to load common properties: {}", commonFile, e);
         }
     }
 
@@ -165,11 +180,38 @@ public class ConfigManager {
         return Integer.parseInt(v != null ? v : "2");
     }
 
+    // --- Test Data Getters ---
+
+    /**
+     * Get broadcast message test image path from common.properties.
+     */
+    public static String getBroadcastMessageImagePath() {
+        String path = commonProperties.getProperty("testdata.broadcast.images");
+        if (path == null || path.isBlank()) {
+            logger.warn("No broadcast message image paths configured in common.properties");
+            return "";
+        }
+        return path.trim();
+    }
+
+    public static String getImageUploadCount() {
+        String count = commonProperties.getProperty("testdata.uploadcount.images");
+        if (count == null || count.isBlank()) {
+            logger.warn("No Image count configured in common.properties");
+            return "";
+        }
+        return count.trim();
+    }
 
     public static String getProperty(String key) {
         Objects.requireNonNull(key);
+        // Check thread-specific properties first
         String value = threadProperties.get().getProperty(key);
-        return value != null ? value : defaultProperties.getProperty(key);
+        if (value != null) return value;
+
+        // Then check environment-specific properties
+        return envProperties.getProperty(key);
+
     }
 
     public static String getPropertyDecrypted(String key) {

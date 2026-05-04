@@ -1,5 +1,6 @@
-package com.st.pages.ui;
+package com.st.pages.web;
 
+import com.st.utils.FileManagerUtil;
 import com.st.utils.SeleniumUtils;
 import com.st.utils.SoftAssertionUtil;
 import lombok.Getter;
@@ -11,8 +12,11 @@ import org.openqa.selenium.interactions.Actions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class BroadcastMessagesPage {
 
@@ -35,6 +39,12 @@ public class BroadcastMessagesPage {
     private final By buttonCancel = By.xpath("//a[text()='Cancel']");
     private final By broadCastMessagesLinkText = By.linkText("Broadcast Messages");
     private final By successMessage = By.xpath("//span[text()='Send broadcast message successfully']");
+
+    // Upload section elements
+    private final By uploadAttachmentsHeading = By.xpath("//h2[contains(text(), 'Upload Attachments')]");
+    private final By imagesSubheading = By.xpath("//h3[contains(text(), 'Images')]");
+    private final By uploadLimitText = By.xpath("//p[contains(text(), 'Can upload up to 3 images')]");
+    private final By fileUploadInput = By.xpath("//input[@type='file' and contains(@accept, 'image/')]");
 
     @Getter
     @Setter
@@ -85,17 +95,18 @@ public class BroadcastMessagesPage {
         logger.info("Back to Broadcast Messages page");
     }
 
-    public void fillBroadcastMessageForm(String title, String content, String[] users) {
+    public void fillBroadcastMessageForm(String title, String content, ArrayList<String> users) {
         logger.info("Starting to fill Broadcast Message form");
 
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
         LocalDateTime now = LocalDateTime.now();
 
-        fillMessageTitle(title, dtf, now);
+
         fillMessageContent(content, dtf, now);
         selectUsers(users);
-
+        fillMessageTitle(title, dtf, now);
         logger.info("Broadcast Message form filled successfully");
+        verifySelectedUsers(users);
     }
 
     private void fillMessageTitle(String title, DateTimeFormatter dtf, LocalDateTime now) {
@@ -120,8 +131,8 @@ public class BroadcastMessagesPage {
         logger.debug("Message content entered: {}", this.messageContent);
     }
 
-    private void selectUsers(String[] users) {
-        logger.info("Selecting {} users from dropdown", users.length);
+    private void selectUsers(ArrayList<String> users) {
+        logger.info("Selecting {} users from dropdown", users.size());
 
         String usersLabel = SeleniumUtils.getText(labelUsers);
         SoftAssertionUtil.assertEquals(usersLabel, "*", "Users should be marked as required");
@@ -134,29 +145,29 @@ public class BroadcastMessagesPage {
             SeleniumUtils.waitForVisible(dropdownUsersList);
             SeleniumUtils.typeText(dropdownUsers, user);
 
-            SeleniumUtils.sleep(1);
+            SeleniumUtils.sleep(1000);
             WebElement userOption = SeleniumUtils.waitForClickable(By.id("data-1"));
             action.moveToElement(userOption).click().perform();
 
             logger.debug("User {} selected", user);
+            SeleniumUtils.sleep(500);
         }
-        driver.findElement(By.tagName("body")).click();
-        SeleniumUtils.sleep(1);
-        verifySelectedUsers(users);
-        NumUsersSelected = users.length;
+
+        SeleniumUtils.sleep(500);
+        NumUsersSelected = users.size();
     }
 
-    private void verifySelectedUsers(String[] users) {
+    private void verifySelectedUsers(ArrayList<String> users) {
         logger.debug("Verifying selected users are displayed");
         for (String user : users) {
-            SeleniumUtils.sleep(2);
-            logger.debug("Verifying user '{}' is displayed", user);
-            SoftAssertionUtil.assertTrue(
+            SeleniumUtils.sleep(500);
+              SoftAssertionUtil.assertTrue(
                     driver.findElements(By.xpath("//span[text()='" + user + "']")).size() == 1,
                     "User " + user + " should be displayed"
             );
             logger.debug("User {} verified as selected", user);
         }
+        SeleniumUtils.sleep(500);
     }
 
     public void sendBroadcastMessage() {
@@ -169,6 +180,44 @@ public class BroadcastMessagesPage {
         SeleniumUtils.waitForVisible(successMessage);
         logger.info("Broadcast message sent successfully");
         SeleniumUtils.sleep(1);
+    }
+
+    public void verifyUploadSectionTexts() {
+        logger.info("Verifying upload section text elements");
+        
+        // Verify "Upload Attachments" heading
+        String actualUploadHeading = SeleniumUtils.getText(uploadAttachmentsHeading);
+        SoftAssertionUtil.assertEquals(actualUploadHeading, "Upload Attachments", 
+            "Upload Attachments heading should be displayed");
+        logger.debug("Upload Attachments heading verified");
+        
+        // Verify "Images" subheading
+        String actualImagesSubheading = SeleniumUtils.getText(imagesSubheading);
+        SoftAssertionUtil.assertEquals(actualImagesSubheading, "Images", 
+            "Images subheading should be displayed");
+        logger.debug("Images subheading verified");
+        
+        // Verify upload limit text
+        String actualLimitText = SeleniumUtils.getText(uploadLimitText);
+        SoftAssertionUtil.assertContains(actualLimitText, "Can upload up to 3 images", 
+            "Upload limit text should indicate maximum 3 images");
+        logger.debug("Upload limit text verified");
+        
+        logger.info("All upload section texts verified successfully");
+    }
+
+    public void uploadImages(String ImagePaths, String imagecount) {
+        logger.info("Uploading {} image(s) to broadcast message");
+        int count = Integer.parseInt(imagecount);
+        List<File> imagesToUpload = FileManagerUtil.loadImagesByCount(ImagePaths,count);
+
+        for (File image : imagesToUpload) {
+            logger.debug("Uploading image: {}", image.getName());
+            SeleniumUtils.uploadInput(fileUploadInput, image.getAbsolutePath().toString());
+            SeleniumUtils.sleep(1000);
+        }
+            SeleniumUtils.sleep(2);
+            logger.info("Image upload completed");
     }
 
     public void cancelBroadcastMessage() {
@@ -203,17 +252,17 @@ public class BroadcastMessagesPage {
         String actualContent = getTableValue("2");
         SoftAssertionUtil.assertEquals(actualContent, messageContent, "Message content in table");
 
-        String actualDateTime = getTableValue("3");
+        String actualDateTime = getTableValue("4");
         String expectedDateTime = dateTimeFormatter.format(messageSentTime);
         SoftAssertionUtil.assertEquals(actualDateTime.split(":")[0], expectedDateTime.split(":")[0], "Message date time in table");
 
-        String actualNoSent = getTableValue("4");
+        String actualNoSent = getTableValue("5");
         SoftAssertionUtil.assertEquals(actualNoSent, String.valueOf(NumUsersSelected), "Number of users sent in table");
 
-        String actualNoSeen = getTableValue("5");
+        String actualNoSeen = getTableValue("6");
         SoftAssertionUtil.assertEquals(actualNoSeen, "0", "Number of seen in table");
 
-        String actualNoAcknowledged = getTableValue("6");
+        String actualNoAcknowledged = getTableValue("7");
         SoftAssertionUtil.assertEquals(actualNoAcknowledged, "0", "Number of acknowledged in table");
 
         logger.info("Message verification completed");

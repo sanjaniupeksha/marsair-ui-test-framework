@@ -68,7 +68,7 @@ TestNG creates instance of UICucumberTestRunner
                     ├─► Scans src/test/resources/features/ui/*.feature
                     ├─► Applies cucumber.filter.tags filter → keeps only @Sanity scenarios
                     └─► Loads step definitions from glue = "com.st"
-                          → scans com.st.steps.ui.*
+                          → scans com.st.steps.web.*
                           → scans com.st.hooks.Hooks
 ```
 

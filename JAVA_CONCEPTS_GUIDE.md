@@ -130,7 +130,9 @@ Why a static block and not a constructor:
 ### `ThreadLocal<T>`
 
 A special Java class that gives each thread its own separate copy of a variable.
+Why ThreadLocal in Selenium?
 
+Use to provide isolated WebDriver instances for each parallel thread and avoid shared-state issues.
 ```java
 public class Example {
     static ThreadLocal<String> name = new ThreadLocal<>();

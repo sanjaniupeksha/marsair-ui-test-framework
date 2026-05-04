@@ -1,4 +1,4 @@
-package com.st.pages.ui;
+package com.st.pages.web;
 
 import com.st.utils.SeleniumUtils;
 import org.openqa.selenium.By;
@@ -33,7 +33,7 @@ public class DashBoardPage {
     public void clickHamburgerMenu() {
         SeleniumUtils.waitForPageLoad();
         // click hamburger menu only when it's not already expanded, to avoid unnecessary clicks and potential flakiness.
-        if(!SeleniumUtils.iselementavailable(hamburgerMenuClicked)) {
+        if(!SeleniumUtils.iselementExist(hamburgerMenuClicked)) {
             SeleniumUtils.clickElement(hamburgerMenu);
         }
         logger.debug("Hamburger menu clicked successfully");
@@ -53,14 +53,6 @@ public class DashBoardPage {
             logger.debug("Unable to click locator {}: {}", locator, e.getMessage());
             return false;
         }
-    }
-
-    /**
-     * Check if sidebar is expanded by checking sidebar UI elements.
-     */
-    public boolean isSidebarExpanded() {
-        logger.debug("Checking if sidebar is expanded");
-        return SeleniumUtils.iselementavailable(hamburgerMenuClicked);
     }
 
     /**

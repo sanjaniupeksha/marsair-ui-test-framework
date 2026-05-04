@@ -1,30 +1,24 @@
-package com.st.steps.ui;
+package com.st.steps.web;
 
-import com.st.core.DriverFactory;
-import com.st.pages.ui.ParticipantsAbsenceRequestsPage;
+import com.st.core.driverFactory;
+import com.st.pages.web.ParticipantsAbsenceRequestsPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 
 public class ParticipantsAbsenceRequestsSteps {
 
-    private static final Logger log = LoggerFactory.getLogger(ParticipantsAbsenceRequestsSteps.class);
-    ParticipantsAbsenceRequestsPage participantsAbsenceRequests;
-    DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
-    LocalDateTime now = null;
+    // Cucumber creates a new instance per scenario — plain instance fields are thread-safe
+    private final ParticipantsAbsenceRequestsPage participantsAbsenceRequests;
 
+    public ParticipantsAbsenceRequestsSteps() {
+        this.participantsAbsenceRequests = new ParticipantsAbsenceRequestsPage(driverFactory.getDriver());
+    }
 
     @Given("user navigates to Participants Absence Request page")
     public void user_navigates_to_ParticipantsAbsenceRequestPage() {
-        participantsAbsenceRequests = new ParticipantsAbsenceRequestsPage(DriverFactory.getDriver());
         participantsAbsenceRequests.navigateToAbsenceRequests();
-
     }
 
     @Given("^user filter created Absence request with participant name and click delete button$")

@@ -23,10 +23,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that two objects are equal.
      * If they're not equal, logs the failure but continues execution.
-     *
-     * @param actual The actual value
-     * @param expected The expected value
-     * @param message Message to display on failure
      */
     public static void assertEquals(Object actual, Object expected, String message) {
         if ((actual == null && expected != null) || (actual != null && !actual.equals(expected))) {
@@ -42,9 +38,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that condition is true.
      * If condition is false, logs the failure but continues execution.
-     *
-     * @param condition The condition to check
-     * @param message Message to display on failure
      */
     public static void assertTrue(boolean condition, String message) {
         if (!condition) {
@@ -59,9 +52,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that condition is false.
      * If condition is true, logs the failure but continues execution.
-     *
-     * @param condition The condition to check
-     * @param message Message to display on failure
      */
     public static void assertFalse(boolean condition, String message) {
         if (condition) {
@@ -76,9 +66,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that object is not null.
      * If object is null, logs the failure but continues execution.
-     *
-     * @param object The object to check
-     * @param message Message to display on failure
      */
     public static void assertNotNull(Object object, String message) {
         if (object == null) {
@@ -93,9 +80,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that object is null.
      * If object is not null, logs the failure but continues execution.
-     *
-     * @param object The object to check
-     * @param message Message to display on failure
      */
     public static void assertNull(Object object, String message) {
         if (object != null) {
@@ -110,10 +94,6 @@ public class SoftAssertionUtil {
     /**
      * Assert that string contains substring.
      * If string doesn't contain substring, logs the failure but continues execution.
-     *
-     * @param text The string to check
-     * @param substring The substring to find
-     * @param message Message to display on failure
      */
     public static void assertContains(String text, String substring, String message) {
         if (text == null || !text.contains(substring)) {

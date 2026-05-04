@@ -1,8 +1,8 @@
 package com.st.hooks;
 
 import com.st.core.ConfigManager;
-import com.st.core.DriverFactory;
-import com.st.pages.ui.LoginPage;
+import com.st.core.driverFactory;
+import com.st.pages.web.LoginPage;
 import com.st.utils.ScreenshotUtil;
 import com.st.utils.SoftAssertionUtil;
 import io.cucumber.java.After;
@@ -27,16 +27,16 @@ public class Hooks {
 
     @Before(order = 2)
     public void initializeDriver() {
-        if (DriverFactory.isDriverValid()) {
+        if (driverFactory.isDriverValid()) {
             return; // Reuse existing session
         }
         // If the driver is not valid, it means the browser was closed unexpectedly.
         // Clear login status to force a fresh login in the next step.
-        if (DriverFactory.isUserLoggedIn()) {
+        if (driverFactory.isUserLoggedIn()) {
             logger.warn("Browser closed unexpectedly - creating new session");
-            DriverFactory.clearLoginStatus();
+            driverFactory.clearLoginStatus();
         }
-        DriverFactory.setDriver(ConfigManager.getBrowser());
+        driverFactory.setDriver(ConfigManager.getBrowser());
     }
 
     // login is performed in @Before so that
@@ -45,11 +45,11 @@ public class Hooks {
     // But if an unexpected browser closure happens, the isDriverValid() check will trigger a new session creation and the isUserLoggedIn() check will trigger a new login, so the thread can recover and continue without manual intervention.
     @Before(order = 3)
     public void performLogin() {
-        if (DriverFactory.isUserLoggedIn()) {
+        if (driverFactory.isUserLoggedIn()) {
             return; // Already logged in on this thread
         }
 
-        WebDriver driver = DriverFactory.getDriver();
+        WebDriver driver = driverFactory.getDriver();
         String roleKey = ConfigManager.getLoginRole();
         String username = ConfigManager.getLoginUsername();
         String password = ConfigManager.getLoginPassword();
@@ -67,31 +67,31 @@ public class Hooks {
         loginPage.clickLoginWithWog();
         loginPage.loginWithCredentials(username, password);
 
-        DriverFactory.markUserAsLoggedIn();
+        driverFactory.markUserAsLoggedIn();
         logger.info("Login completed for role: {}", roleKey);
     }
 
     @After
     public void afterScenario(Scenario scenario) {
-        String name = scenario.getName();
+        String scenarioName = scenario.getName();
         try {
             // Check soft assertions first — may turn a "passed" scenario into a failure
             // assertAll will throw an AssertionError if any soft assertion failed, which we catch to log and capture screenshot before re-throwing
             SoftAssertionUtil.assertAll();
 
             // If we reach here, scenario passed with no soft assertion failures
-            logger.info("✅ PASSED: {}", name);
-            ScreenshotUtil.capturePassedScreenshot(name);
+            logger.info("✅ PASSED: {}", scenarioName);
+            ScreenshotUtil.captureScreenshot("PASSED_" + scenarioName);
 
         } catch (AssertionError e) {
-            logger.error("❌ FAILED: {}", name);
-            ScreenshotUtil.captureFailedScreenshot(name);
+            logger.error("❌ FAILED: {}", scenarioName);
+            ScreenshotUtil.captureScreenshot("FAILED_" + scenarioName);
             throw e;
 
         } finally {
             SoftAssertionUtil.clearErrors();
             if (ConfigManager.isParallelMode()) {
-                DriverFactory.quitCurrentThreadDriver();
+                driverFactory.quitCurrentThreadDriver();
                 ConfigManager.resetThreadConfig();
             }
         }

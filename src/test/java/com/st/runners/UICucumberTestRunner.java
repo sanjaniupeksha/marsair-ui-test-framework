@@ -1,6 +1,6 @@
 package com.st.runners;
 
-import com.st.core.DriverFactory;
+import com.st.core.driverFactory;
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.CucumberOptions;
 import org.testng.ITestContext;
@@ -13,7 +13,7 @@ import org.testng.annotations.DataProvider;
  * what tests to run, where features are, how to run them, and whether to run scenarios in parallel.
  */
 @CucumberOptions(
-        features = "src/test/resources/features/ui",
+        features = "src/test/resources/features/web",
         glue = "com.st",
         plugin = {"pretty", "json:target/cucumber-reports/UI-Cucumber.json",
                 "html:target/cucumber-reports/html-report", "timeline:target/timeline"},
@@ -55,6 +55,6 @@ public class UICucumberTestRunner extends AbstractTestNGCucumberTests {
 
     @AfterClass
     public void afterClass() {
-        DriverFactory.quitAllDrivers();
+        driverFactory.quitAllDrivers();
     }
 }
