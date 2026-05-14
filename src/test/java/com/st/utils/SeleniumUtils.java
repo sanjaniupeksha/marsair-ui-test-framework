@@ -1,7 +1,7 @@
 package com.st.utils;
 
 import com.st.core.ConfigManager;
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -18,7 +18,7 @@ import java.time.Duration;
  * <ul>
  *   <li>Supports both By and WebElement for Page Object and PageFactory usage.</li>
  *   <li>Centralizes waits, clicks, JS actions, typing, hover, frame switching, etc.</li>
- *   <li>Uses driverFactory and ConfigManager for driver and wait configuration.</li>
+ *   <li>Uses DriverFactory and ConfigManager for driver and wait configuration.</li>
  *   <li>Uses SLF4J for logging.</li>
  * </ul>
  * <b>When to use:</b> Use these helpers in your page objects or step definitions to simplify Selenium code.
@@ -36,7 +36,7 @@ public final class SeleniumUtils {
         // utility
     }
     public static void waitForPageLoad() {
-        WebDriverWait wait = new WebDriverWait(driverFactory.getDriver(), Duration.ofMillis(500));
+        WebDriverWait wait = new WebDriverWait(DriverFactory.getDriver(), Duration.ofMillis(500));
 
         wait.until(webDriver ->
                 ((JavascriptExecutor) webDriver)
@@ -47,7 +47,7 @@ public final class SeleniumUtils {
 
 
     private static WebDriver getDriver() {
-        return driverFactory.getDriver();
+        return DriverFactory.getDriver();
     }
 
     private static WebDriverWait getWait() {

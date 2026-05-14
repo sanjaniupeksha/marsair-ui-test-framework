@@ -1,6 +1,6 @@
 package com.st.runners;
 
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.CucumberOptions;
 import org.testng.ITestContext;
@@ -55,6 +55,6 @@ public class MobileCucumberTestRunner extends AbstractTestNGCucumberTests {
 
     @AfterClass
     public void afterClass() {
-        driverFactory.quitAllDrivers();
+        DriverFactory.quitAllDrivers();
     }
 }

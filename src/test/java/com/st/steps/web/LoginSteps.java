@@ -1,7 +1,7 @@
 package com.st.steps.web;
 
 import com.st.core.ConfigManager;
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import com.st.pages.web.DashBoardPage;
 import com.st.pages.web.LoginPage;
 import com.st.utils.SoftAssertionUtil;
@@ -28,11 +28,11 @@ public class LoginSteps {
 
     /**
      * Cucumber calls this constructor once per scenario, AFTER the @Before hook
-     * has already created and stored the WebDriver in driverFactory.
+     * has already created and stored the WebDriver in DriverFactory.
      * So the driver is always ready when we get here.
      */
     public LoginSteps() {
-        this.driver = driverFactory.getDriver();
+        this.driver = DriverFactory.getDriver();
         this.loginPage = new LoginPage(driver);
         this.dashBoardPage = new DashBoardPage(driver);
         logger.debug("LoginSteps instantiated for thread {}", Thread.currentThread().getId());
@@ -40,7 +40,7 @@ public class LoginSteps {
 
     @Given("^I navigate to IOMS Web Application with title \"([^\"]*)\" as a valid user$")
     public void i_open_the_application(String expected) {
-        if (!driverFactory.isUserLoggedIn()) {
+        if (!DriverFactory.isUserLoggedIn()) {
             logger.info("Opening application URL: {}", ConfigManager.getBaseUrl());
             driver.get(ConfigManager.getBaseUrl());
             driver.manage().window().maximize();
@@ -53,7 +53,7 @@ public class LoginSteps {
     @When("I click the button {string}")
     public void i_click_the_button(String buttonText) {
         logger.info("Step: I click the button \"{}\"", buttonText);
-        if (driverFactory.isUserLoggedIn()) {
+        if (DriverFactory.isUserLoggedIn()) {
             logger.info("User already logged in; skipping click on '{}'", buttonText);
             return;
         }
@@ -64,11 +64,11 @@ public class LoginSteps {
     @Then("I should be able navigate to IOMS web successfully with correct credentials")
     public void i_should_be_able_enter_with_correct_credentials() {
         logger.info("Step: I should be able navigate to IOMS web successfully with correct credentials");
-        if (!driverFactory.isUserLoggedIn()) {
+        if (!DriverFactory.isUserLoggedIn()) {
             String usernameFromConfig = ConfigManager.getLoginUsername();
             String passwordFromConfig = ConfigManager.getLoginPassword();
             loginPage.loginWithCredentials(usernameFromConfig, passwordFromConfig);
-            driverFactory.markUserAsLoggedIn();
+            DriverFactory.markUserAsLoggedIn();
         }
         String expectedUserrole = ConfigManager.getExpectedLoginRoleName().replace("_", " ");
         String actualUsername = loginPage.getLoggedInUsername();
@@ -90,7 +90,7 @@ public class LoginSteps {
     public void iShouldBeAbleToSuccessfullyLoggOutOfIOMSWebApplication() {
         logger.info("Step: Verify logout success");
         loginPage.verifyLoginWithWogButtonVisible();
-        driverFactory.clearLoginStatus();
+        DriverFactory.clearLoginStatus();
         SoftAssertionUtil.assertTrue(true, "Logout successful and login button is visible");
     }
 
@@ -107,7 +107,7 @@ public class LoginSteps {
         loginPage.verifyLoginWithWogButtonVisible();
         loginPage.clickLoginWithWog();
         loginPage.loginWithCredentials(ConfigManager.getLoginUsername(), ConfigManager.getLoginPassword());
-        driverFactory.markUserAsLoggedIn();
+        DriverFactory.markUserAsLoggedIn();
     }
 
     @When("I click the confirm logout button")

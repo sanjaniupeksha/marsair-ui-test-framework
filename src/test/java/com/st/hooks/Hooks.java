@@ -1,7 +1,8 @@
 package com.st.hooks;
 
+import com.st.api.ApiAuthContext;
 import com.st.core.ConfigManager;
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import com.st.pages.web.LoginPage;
 import com.st.utils.ScreenshotUtil;
 import com.st.utils.SoftAssertionUtil;
@@ -23,33 +24,31 @@ public class Hooks {
     @Before(order = 1)
     public void beforeScenario() {
         SoftAssertionUtil.clearErrors();
-     }
+    }
 
     @Before(order = 2)
     public void initializeDriver() {
-        if (driverFactory.isDriverValid()) {
+        if (DriverFactory.isDriverValid()) {
             return; // Reuse existing session
         }
-        // If the driver is not valid, it means the browser was closed unexpectedly.
-        // Clear login status to force a fresh login in the next step.
-        if (driverFactory.isUserLoggedIn()) {
+        if (DriverFactory.isUserLoggedIn()) {
             logger.warn("Browser closed unexpectedly - creating new session");
-            driverFactory.clearLoginStatus();
+            DriverFactory.clearLoginStatus();
         }
-        driverFactory.setDriver(ConfigManager.getBrowser());
+        DriverFactory.setDriver(ConfigManager.getBrowser());
     }
 
     // login is performed in @Before so that
     // 1. in parallel mode, each scenario gets a fresh login session and doesn't interfere with others. No need to call login repeatedly inside.
     // 2. in sequential mode, login is performed only once for the first scenario, then reused for subsequent scenarios on the same thread, saving time.
-    // But if an unexpected browser closure happens, the isDriverValid() check will trigger a new session creation and the isUserLoggedIn() check will trigger a new login, so the thread can recover and continue without manual intervention.
     @Before(order = 3)
     public void performLogin() {
-        if (driverFactory.isUserLoggedIn()) {
+        WebDriver driver = DriverFactory.getDriver();
+
+        if (DriverFactory.isUserLoggedIn()) {
             return; // Already logged in on this thread
         }
 
-        WebDriver driver = driverFactory.getDriver();
         String roleKey = ConfigManager.getLoginRole();
         String username = ConfigManager.getLoginUsername();
         String password = ConfigManager.getLoginPassword();
@@ -67,31 +66,30 @@ public class Hooks {
         loginPage.clickLoginWithWog();
         loginPage.loginWithCredentials(username, password);
 
-        driverFactory.markUserAsLoggedIn();
+        DriverFactory.markUserAsLoggedIn();
         logger.info("Login completed for role: {}", roleKey);
     }
+
 
     @After
     public void afterScenario(Scenario scenario) {
         String scenarioName = scenario.getName();
+        boolean isWebScenario = DriverFactory.isDriverValid();
         try {
-            // Check soft assertions first — may turn a "passed" scenario into a failure
-            // assertAll will throw an AssertionError if any soft assertion failed, which we catch to log and capture screenshot before re-throwing
             SoftAssertionUtil.assertAll();
-
-            // If we reach here, scenario passed with no soft assertion failures
             logger.info("✅ PASSED: {}", scenarioName);
-            ScreenshotUtil.captureScreenshot("PASSED_" + scenarioName);
+            if (isWebScenario) ScreenshotUtil.captureScreenshot("PASSED_" + scenarioName);
 
         } catch (AssertionError e) {
             logger.error("❌ FAILED: {}", scenarioName);
-            ScreenshotUtil.captureScreenshot("FAILED_" + scenarioName);
+            if (isWebScenario) ScreenshotUtil.captureScreenshot("FAILED_" + scenarioName);
             throw e;
 
         } finally {
             SoftAssertionUtil.clearErrors();
+            ApiAuthContext.clear();
             if (ConfigManager.isParallelMode()) {
-                driverFactory.quitCurrentThreadDriver();
+                DriverFactory.quitCurrentThreadDriver();
                 ConfigManager.resetThreadConfig();
             }
         }

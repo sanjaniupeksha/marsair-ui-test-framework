@@ -1,6 +1,6 @@
 package com.st.utils;
 
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -51,7 +51,7 @@ public class ScreenshotUtil {
     public static String captureScreenshot(String scenarioName) {
         try {
             // Check if driver exists
-            WebDriver driver = driverFactory.getDriver();
+            WebDriver driver = DriverFactory.getDriver();
             if (driver == null) {
                 logger.warn("WebDriver is null, cannot capture screenshot");
                 return null;

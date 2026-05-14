@@ -1,6 +1,6 @@
 package com.st.steps.web;
 
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import com.st.pages.web.ParticipantsAbsenceRequestsPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -13,7 +13,7 @@ public class ParticipantsAbsenceRequestsSteps {
     private final ParticipantsAbsenceRequestsPage participantsAbsenceRequests;
 
     public ParticipantsAbsenceRequestsSteps() {
-        this.participantsAbsenceRequests = new ParticipantsAbsenceRequestsPage(driverFactory.getDriver());
+        this.participantsAbsenceRequests = new ParticipantsAbsenceRequestsPage(DriverFactory.getDriver());
     }
 
     @Given("user navigates to Participants Absence Request page")

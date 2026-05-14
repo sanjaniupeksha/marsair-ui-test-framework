@@ -20,8 +20,8 @@ import java.util.concurrent.ConcurrentMap;
  * Manages thread-local WebDriver instances. Each thread gets its own driver.
  * Use getDriver() to access the current thread's driver.
  */
-public class mobileDriverFactory {
-    private static final Logger logger = LoggerFactory.getLogger(mobileDriverFactory.class);
+public class DriverFactory {
+    private static final Logger logger = LoggerFactory.getLogger(DriverFactory.class);
 
     private static final ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> isLoggedIn = new ThreadLocal<>();
@@ -76,20 +76,14 @@ public class mobileDriverFactory {
     public static WebDriver getDriver() {
         WebDriver driver = driverThreadLocal.get();
         if (driver == null) {
-            throw new IllegalStateException("No WebDriver initialized for this thread. Call driverFactory.setDriver() first.");
+            throw new IllegalStateException("No WebDriver initialized for this thread. Call DriverFactory.setDriver() first.");
         }
         return driver;
     }
 
     public static boolean isDriverValid() {
-        try {
             WebDriver driver = driverThreadLocal.get();
-            if (driver != null) {
-                driver.getWindowHandle();
-                return true;
-            }
-        } catch (Exception ignored) {}
-        return false;
+            return driver != null ? true : false;
     }
 
     public static boolean isUserLoggedIn() {
@@ -109,7 +103,7 @@ public class mobileDriverFactory {
     public static void quitCurrentThreadDriver() {
         WebDriver driver = driverThreadLocal.get();
         if (driver != null) {
-            try { driver.quit(); } catch (Exception ignored) {}
+             driver.quit();
             driverThreadLocal.remove();
             isLoggedIn.remove();
             allDrivers.remove(Thread.currentThread().getId());

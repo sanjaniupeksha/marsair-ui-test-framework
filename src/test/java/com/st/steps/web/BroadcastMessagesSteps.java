@@ -1,7 +1,7 @@
 package com.st.steps.web;
 
 import com.st.core.ConfigManager;
-import com.st.core.driverFactory;
+import com.st.core.DriverFactory;
 import com.st.pages.web.BroadcastMessagesPage;
 import com.st.utils.SeleniumUtils;
 import com.st.utils.SoftAssertionUtil;
@@ -27,7 +27,7 @@ public class BroadcastMessagesSteps {
     private LocalDateTime messageSentTime = null;
 
     public BroadcastMessagesSteps() {
-        this.driver = driverFactory.getDriver();
+        this.driver = DriverFactory.getDriver();
         this.broadcastMessagesPage = new BroadcastMessagesPage(driver);
         logger.debug("BroadcastMessagesSteps instantiated for thread {}", Thread.currentThread().getId());
     }

@@ -40,7 +40,6 @@ public class ConfigManager {
             baseEnv = (envProp != null && !envProp.isBlank()) ? envProp.trim() : DEFAULT_ENV;
             loadPropertiesForEnv(baseEnv, envProperties);
             loadCommonProperties(); // Load common properties once at startup
-
         } catch (Exception ex) {
             throw new RuntimeException("Failed to initialize ConfigManager", ex);
         }
@@ -98,7 +97,7 @@ public class ConfigManager {
     }
 
     private static void loadCommonProperties() {
-        String commonFile = "config/common.properties";
+        String commonFile = "config/api.properties";
         ClassLoader cl = Thread.currentThread().getContextClassLoader();
         try (InputStream is = cl.getResourceAsStream(commonFile)) {
             if (is != null) { commonProperties.load(is); }
@@ -147,6 +146,18 @@ public class ConfigManager {
         return url;
     }
 
+    /**
+     * Returns the REST API base URL for the current environment.
+     * Reads {@code api.base.url} from the environment properties file (e.g. sit.properties).
+     * Falls back to {@code base.url} if {@code api.base.url} is not set.
+     */
+    public static String getApiBaseUrl() {
+        String url = getProperty("api.base.url");
+        if (url != null && !url.isBlank()) return url;
+        logger.warn("'api.base.url' not configured for env '{}', falling back to 'base.url'", getEnv());
+        return getBaseUrl();
+    }
+
     public static String getBrowser() {
         String b = threadBrowser.get();
         return b != null ? b : DEFAULT_BROWSER;
@@ -183,21 +194,44 @@ public class ConfigManager {
     // --- Test Data Getters ---
 
     /**
-     * Get broadcast message test image path from common.properties.
+     * Resolves an external API URL by its config key from api.properties.
+     * Keys follow the pattern: external.api.{source}.{type}
+     *
+     * <p>Example:
+     * <pre>
+     *   ConfigManager.getExternalApiUrl("external.api.nea.forecast.24hr")
+     *   // returns "https://api-open.data.gov.sg/v2/real-time/api/twenty-four-hr-forecast"
+     * </pre>
+     *
+     * @param key  the property key from api.properties
+     * @throws IllegalStateException if the key is not found
+     */
+    public static String getExternalApiUrl(String key) {
+        String url = commonProperties.getProperty(key);
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException(
+                "External API URL not configured for key '" + key + "'. " +
+                "Add it to config/api.properties.");
+        }
+        return url.trim();
+    }
+
+    /**
+     * Get broadcast message test image path from api.properties.
      */
     public static String getBroadcastMessageImagePath() {
-        String path = commonProperties.getProperty("testdata.broadcast.images");
+        String path = envProperties.getProperty("testdata.broadcast.images");
         if (path == null || path.isBlank()) {
-            logger.warn("No broadcast message image paths configured in common.properties");
+            logger.warn("No broadcast message image paths configured in api.properties");
             return "";
         }
         return path.trim();
     }
 
     public static String getImageUploadCount() {
-        String count = commonProperties.getProperty("testdata.uploadcount.images");
+        String count = envProperties.getProperty("testdata.uploadcount.images");
         if (count == null || count.isBlank()) {
-            logger.warn("No Image count configured in common.properties");
+            logger.warn("No Image count configured in api.properties");
             return "";
         }
         return count.trim();
