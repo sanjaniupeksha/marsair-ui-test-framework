@@ -1,6 +1,6 @@
-package com.st.utils;
+package com.ma.utils;
 
-import com.st.core.DriverFactory;
+import com.ma.core.DriverFactory;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;

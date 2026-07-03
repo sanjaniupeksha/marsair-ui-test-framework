@@ -28,7 +28,7 @@
       <AppenderRef ref="Console"/>
       <AppenderRef ref="File"/>
     </Root>
-    <Logger name="com.st" level="${appLevel}" additivity="false">
+    <Logger name="com.ma" level="${appLevel}" additivity="false">
       <AppenderRef ref="Console"/>
       <AppenderRef ref="File"/>
     </Logger>

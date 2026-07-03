@@ -2,81 +2,86 @@
 <!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
 
 <!--
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║              HYBRID PARALLEL EXECUTION MODEL                     ║
-  ║                                                                  ║
-  ║  Level 1 → TestNG runs <test> blocks in parallel (thread-count)  ║
-  ║  Level 2 → Inside each block, scenarios run in parallel          ║
-  ║            via @DataProvider(parallel=true)                      ║
-  ║            Thread count = data-provider-thread-count (below)     ║
-  ║                                                                  ║
-  ║  Admin Block  → Thread Group A                                   ║
-  ║    Scenario 1 → Thread 1  (own browser, own login)               ║
-  ║    Scenario 2 → Thread 2  (own browser, own login)               ║
-  ║                                                                  ║
-  ║  Dealer Block → Thread Group B                                   ║
-  ║    Scenario 3 → Thread 3  (own browser, own login)               ║
-  ║    Scenario 4 → Thread 4  (own browser, own login)               ║
-  ╚══════════════════════════════════════════════════════════════════╝
-
-  ┌─ Suite-level controls ────────────────────────────────────────────
-  │  thread-count               = how many <test> blocks run in parallel
-  │  data-provider-thread-count = how many scenarios run in parallel WITHIN each block
-  │                               1 = sequential (all scenarios on one thread, browser shared)
-  │                               4 = parallel   (4 scenarios at once, each with own browser)
-  └───────────────────────────────────────────────────────────────────
-
-  ┌─ Per-block <parameter> controls ──────────────────────────────────
-  │  parallel = true   → each scenario opens its own browser (parallel mode)
-  │  parallel = false  → all scenarios share ONE browser   (sequential mode)
-  │                      requires data-provider-thread-count="1" above
-  └───────────────────────────────────────────────────────────────────
-
-  HOW TO RUN:
-
-  Option A — Via testng.xml (mvn clean verify):
-    Configure all parameters below. No CLI flags needed.
-
-  Option B — Via CLI (overrides XML values):
-    mvn clean verify '-Dcucumber.filter.tags=@Sanity'
-                     -Denvironment=sit -Dbrowser=chrome -Dheadless=false -Drole=admin
-
-  PowerShell note: wrap -D flags containing @ or . in single quotes.
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║                 HYBRID PARALLEL EXECUTION MODEL                      ║
+  ║                                                                      ║
+  ║  Level 1 - TestNG Test Parallelism                                   ║
+  ║ ===================================================================  ║
+  ║  parallel="tests"                                                    ║
+  ║      Allows TestNG to execute multiple <test> blocks concurrently.   ║
+  ║                                                                      ║
+  ║  thread-count                                                        ║
+  ║      Defines the maximum number of <test> blocks that may run        ║
+  ║      simultaneously.                                                 ║
+  ║                                                                      ║
+  ║  Example:                                                            ║
+  ║      Chrome <test>  ─────┐                                           ║
+  ║                          ├── runs in parallel when                   ║
+  ║      Edge <test>    ─────┘   thread-count >= 2                       ║
+  ║                                                                      ║
+  ║  Level 2 - Cucumber Scenario Parallelism                             ║
+  ║  ==================================================================  ║
+  ║  @DataProvider(parallel = true)                                      ║
+  ║      Allows Cucumber scenarios returned by the DataProvider to run   ║
+  ║      concurrently.                                                   ║
+  ║                                                                      ║
+  ║  data-provider-thread-count                                          ║
+  ║      Defines the maximum number of scenario threads within EACH      ║
+  ║      <test> block.                                                   ║
+  ║                                                                      ║
+  ║  Example (data-provider-thread-count = 2):                           ║
+  ║      Chrome <test>                                                   ║
+  ║        ├── Scenario 1 (Thread 1)                                     ║
+  ║        ├── Scenario 2 (Thread 2)                                     ║
+  ║        └── Scenario 3 (runs when a thread becomes free)              ║
+  ║                                                                      ║
+  ║  Framework Parallel Mode                                             ║
+  ║====================================================================  ║
+  ║  <parameter name="parallelBrowserReuse">                             ║
+  ║                                                                      ║
+  ║      This is a custom framework parameter (NOT a TestNG setting).    ║
+  ║                                                                      ║
+  ║      parallel = true                                                 ║
+  ║          • Each scenario gets its own WebDriver instance.            ║
+  ║          • Driver is quit after the scenario completes.              ║
+  ║                                                                      ║
+  ║      parallel = false                                                ║
+  ║          • Browser session may be reused across scenarios on         ║
+  ║            the same TestNG thread.                                   ║
+  ║                                                                      ║
+  ║      This parameter controls browser lifecycle only.                 ║
+  ║      It does NOT determine how many scenarios execute in parallel.   ║
+  ║                                                                      ║
+  ║                                                                      ║
+  ╚══════════════════════════════════════════════════════════════════════╝
 -->
 
-<suite name="ST Automation Suite" parallel="tests" thread-count="1" data-provider-thread-count="1">
+<suite name="MarsAir Automation Suite" parallel="tests" thread-count="1" data-provider-thread-count="1">
 
-    <!-- ═══ Block 1: Admin sanity tests ═══ -->
-    <test name="Admin Sanity Tests">
+
+    <test name="Chrome Full Suite">
         <parameter name="environment" value="sit"/>
-        <parameter name="browser"     value="chrome"/>
-        <parameter name="headless"    value="false"/>
-        <parameter name="role"        value="Programmes_Development"/>
-        <parameter name="tags"        value="@Sanity"/>
-        <!--
-          parallel=true  → each scenario opens its own browser  (set data-provider-thread-count > 1)
-          parallel=false → all scenarios share ONE browser       (set data-provider-thread-count="1")
-        -->
-        <parameter name="parallel"    value="false"/>
+        <parameter name="browser" value="chrome"/>
+        <parameter name="headless" value="false"/>
+        <parameter name="tags" value="@Regression"/>
+
+        <!-- if true, each scenario gets its own WebDriver instance (driver is quit after scenario) -->
+        <parameter name="parallelBrowserReuse" value="false"/>
         <classes>
-            <class name="com.st.runners.UICucumberTestRunner"/>
+            <class name="com.ma.runners.UICucumberTestRunner"/>
         </classes>
     </test>
 
-    <!-- ═══ Block 2: Dealer regression tests (runs in parallel with Block 1) ═══ -->
-    <!--
-    <test name="Dealer Regression Tests">
-        <parameter name="environment" value="sit"/>
-        <parameter name="browser"     value="chrome"/>
-        <parameter name="headless"    value="false"/>
-        <parameter name="role"        value="dealer"/>
-        <parameter name="tags"        value="@Regression"/>
-        <parameter name="parallel"    value="true"/>
-        <classes>
-            <class name="com.st.runners.UICucumberTestRunner"/>
-        </classes>
-    </test>
-    -->
+<!--    <test name="Edge Full Suite">-->
+<!--        <parameter name="environment" value="sit"/>-->
+<!--        <parameter name="browser" value="edge"/>-->
+<!--        <parameter name="headless" value="false"/>-->
+<!--        <parameter name="tags" value="@Sanity"/>-->
+<!--        <parameter name="parallelBrowserReuse" value="false"/>-->
+<!--        <classes>-->
+<!--            <class name="com.ma.runners.UICucumberTestRunner"/>-->
+<!--        </classes>-->
+<!--    </test>-->
+
 
 </suite>
-

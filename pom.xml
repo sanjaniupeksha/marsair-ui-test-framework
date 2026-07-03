@@ -2,22 +2,22 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.ioms</groupId>
-    <artifactId>st-java-automation</artifactId>
+    <groupId>com.ma</groupId>
+    <artifactId>ma-java-automation</artifactId>
     <version>1.0-SNAPSHOT</version>
     <properties>
         <maven.compiler.release>11</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <cucumber.version>7.11.0</cucumber.version>
         <restassured.version>5.3.0</restassured.version>
-        <selenium.version>4.11.0</selenium.version>
+        <selenium.version>4.34.0</selenium.version>
         <!-- Default values for test parameters (used for CLI overrides only) -->
         <environment.param>sit</environment.param>
         <browser.param>chrome</browser.param>
         <headless.param>false</headless.param>
         <role.param>admin</role.param>
         <cucumber.report.json>UI-Cucumber.json</cucumber.report.json>
-        <!-- Scenario parallelism. Matches data-provider-thread-count in testng.xml.
+        <!-- Scenario parallelism. Single control point for DataProvider threads.
              Override from CLI: mvn clean verify '-Dparallel.threads=4' -->
         <parallel.threads>1</parallel.threads>
     </properties>
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>io.github.bonigarcia</groupId>
             <artifactId>webdrivermanager</artifactId>
-            <version>5.4.1</version>
+            <version>6.1.0</version>
         </dependency>
 
         <!-- TestNG -->
@@ -70,13 +70,6 @@
             <artifactId>rest-assured</artifactId>
             <version>${restassured.version}</version>
             <scope>test</scope>
-        </dependency>
-
-        <!-- Apache HttpClient -->
-        <dependency>
-            <groupId>org.apache.httpcomponents.client5</groupId>
-            <artifactId>httpclient5</artifactId>
-            <version>5.2.1</version>
         </dependency>
 
         <!-- JSON library -->

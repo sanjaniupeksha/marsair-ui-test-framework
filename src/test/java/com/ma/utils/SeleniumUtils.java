@@ -1,15 +1,19 @@
-package com.st.utils;
+package com.ma.utils;
 
-import com.st.core.ConfigManager;
-import com.st.core.DriverFactory;
+import com.ma.core.ConfigManager;
+import com.ma.core.DriverFactory;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.UnexpectedTagNameException;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * SeleniumUtils provides static helper methods for common Selenium actions.
@@ -45,14 +49,23 @@ public final class SeleniumUtils {
         );
     }
 
+    public static List<WebElement> getElements(By element)
+    {
+        return getDriver().findElements(element);
+    }
+
+    public static WebElement getElement(By element)
+    {
+        return getDriver().findElement(element);
+    }
+
 
     private static WebDriver getDriver() {
         return DriverFactory.getDriver();
     }
 
     private static WebDriverWait getWait() {
-        int seconds = ConfigManager.getWdWait() > 0 ? ConfigManager.getWdWait() : 2;
-        return new WebDriverWait(getDriver(), Duration.ofSeconds(seconds));
+        return new WebDriverWait(getDriver(), Duration.ofSeconds(ConfigManager.getWdWait()));
     }
 
     // Wait helpers
@@ -60,11 +73,27 @@ public final class SeleniumUtils {
         return getWait().until(ExpectedConditions.visibilityOfElementLocated(by));
     }
 
-    public static void sleep(int milliSeconds) {
+    public static void selectDropdownByVisibleText(String text , By element)
+    {
+        new Select(getDriver().findElement(element)).selectByVisibleText(text);
+    }
+
+    public static List<String> getDropdownOptions(By element) {
+        if (element == null) {
+            throw new IllegalArgumentException("Dropdown locator must not be null");
+        }
+
         try {
-            Thread.sleep(milliSeconds);
-        } catch (Exception e) {
-            logger.warn("Sleep failed : {}", e.getMessage());
+            WebElement dropdown = waitForVisible(element);
+            return new Select(dropdown)
+                    .getOptions()
+                    .stream()
+                    .map(WebElement::getText)
+                    .collect(Collectors.toList());
+        } catch (NoSuchElementException | TimeoutException e) {
+            throw new NoSuchElementException("Dropdown not found for locator: " + element, e);
+        } catch (UnexpectedTagNameException e) {
+            throw new IllegalArgumentException("Element located by " + element + " is not a <select> element", e);
         }
     }
 
@@ -87,10 +116,10 @@ public final class SeleniumUtils {
     // Clicks
     public static void clickElement(By by) {
         WebElement el = waitForClickable(by);
-        click(el);
+        clickElement(el);
     }
 
-    public static void click(WebElement element) {
+    public static void clickElement(WebElement element) {
         try {
             waitForClickable(element).click();
         } catch (Exception e) {
@@ -165,7 +194,7 @@ public final class SeleniumUtils {
     public static boolean isDisplayed(By by) {
         try {
             return waitForVisible(by).isDisplayed();
-        } catch (TimeoutException e) {
+        } catch (TimeoutException | NoSuchElementException | StaleElementReferenceException e) {
             return false;
         }
     }
@@ -175,14 +204,10 @@ public final class SeleniumUtils {
     }
 
 
-    public static void uploadInput( By element , String text ) {
-        WebElement ele = getDriver().findElement(element);
-        JavascriptExecutor js = (JavascriptExecutor) getDriver();
-        js.executeScript("arguments[0].style.opacity='1';", ele);
-
-        ele.sendKeys(text);
-
+    public static By getElementResolvedByVisibleText(String text) {
+        return By.xpath("//*[normalize-space()='" + text + "']");
     }
+
 
 
 }
