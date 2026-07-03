@@ -7,9 +7,6 @@ pom.xml.next
 release.properties
 dependency-reduced-pom.xml
 .flattened-pom.xml
-*.jar
-*.war
-*.ear
 
 # IDE - IntelliJ IDEA
 .idea/
@@ -18,142 +15,83 @@ dependency-reduced-pom.xml
 *.ipr
 out/
 
-# IDE - Eclipse
+# Eclipse
 .classpath
 .project
 .settings/
 .metadata/
 
-# IDE - Visual Studio Code
+# VS Code
 .vscode/
 *.code-workspace
 
-# Build and test files
-*.class
-*.log
-logs/
+# GitHub upgrade folders
+.github/java-upgrade/
+
+# Test outputs & reports
 test-output/
 surefire-reports/
 failsafe-reports/
 cucumber-reports/
 cucumber-html-ui/
+logs/
+*.log
 
-# Test reports and coverage
+# Coverage
 jacoco.exec
-*.exec
 coverage/
-.coverage
 htmlcov/
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
-*.swp
-*.swo
-*~
-.env.local
 
-# WebDriver and browser drivers - DRIVERS ARE COMMITTED!
-# Do NOT ignore drivers/ folder - team members need pre-downloaded drivers
-# Only ignore temporary driver downloads if using WebDriverManager cache elsewhere
-# drivers/ folder IS included in git for team convenience
+# Browser drivers (IMPORTANT)
+drivers/
 
-# Browser cache and profiles
+# Browser profiles
 chrome_profile/
 firefox_profile/
 user-data-dir/
 
-# Logs
-*.log
-*.log.*
-test.log
-test-2*.log*
-
-# Properties and configuration files - ALL PROPERTIES ARE COMMITTED!
-# Do NOT ignore *.properties files - team members need config and password files
-# All property files including passwords and local.properties are included in git for team convenience
-# Examples: sit.properties, uat.properties, passwords_sit.properties, local.properties, etc.
-
-# Test reports timestamps
-test-2026-*
-
-# Temporary files
+# Temp files
 *.tmp
 *.temp
-.tmp/
 temp/
+.tmp/
 
-# Gradle
-.gradle/
-build/
-gradle/
-
-# Node (if using any node tools)
+# Node
 node_modules/
 npm-debug.log
 yarn-error.log
 
-# Python (if using any python tools)
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-.pytest_cache/
 .venv/
 venv/
+.pytest_cache/
 
-# Sensitive files - NOTE: Password properties are committed for team convenience
-# If you want to keep actual credentials secret, use environment variables or separate secure config
-# Current setup: credentials are stored in properties files and committed to repo
-# For production: consider moving to environment variables or secrets manager
-*.pem
-*.key
-
-# Test execution artifacts
-*.dumpstream
-*.dump
-
-# Project specific
-run.properties.local
-testng.xml.local
-
-# Mac OS
-.AppleDouble
-.LSOverride
-
-# Windows
-ehthumbs.db
-Desktop.ini
-
-# Backup files
-*.bak
-*.backup
-
-# Archive files
-*.zip
-*.rar
-*.tar.gz
-
-# Report files (generated)
+# Reports (if generated)
 test-report.html
 cucumber-report.html
 extent-report.html
 
-# Screenshot/Video artifacts (if captured during tests)
+# Screenshots / artifacts
 screenshots/
 videos/
 artifacts/
 
-# Compiled source
-bin/
-obj/
+# Archives
+*.zip
+*.rar
+*.tar.gz
 
-# Generated files
-generated/
-generated-sources/
-generated-test-sources/
-
-# Database files (if applicable)
+# DB files
 *.db
 *.sqlite
 *.h2.db
 
+# Sensitive / keys
+*.pem
+*.key
