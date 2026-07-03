@@ -98,12 +98,12 @@ public class MarsAirTicketBookingPageSteps {
         List<String> actualOptions = null;
         if(dropdownNameField.equalsIgnoreCase("Departing"))
         {
-           actualOptions = marsAirHomePage.getDropdownOptionsforDeparture(dropdownNameField);
+           actualOptions = marsAirHomePage.getDropdownOptionsForDeparture(dropdownNameField);
 
         }
         else if(dropdownNameField.equalsIgnoreCase("Returning"))
         {
-            actualOptions = marsAirHomePage.getDropdownOptionsforReturn(dropdownNameField);
+            actualOptions = marsAirHomePage.getDropdownOptionsForReturn(dropdownNameField);
 
         }
 
@@ -113,5 +113,37 @@ public class MarsAirTicketBookingPageSteps {
     }
 
 
-
+    @Then("User should see a {string} text field with search button")
+    public void userShouldSeeATextField(String promoCodeField) {
+        marsAirHomePage.verifyLabelExist(promoCodeField);
+        marsAirHomePage.verifySearchButtonExists();
     }
+
+    @Then("^The user should see (.*) search result message for (.*) PromoCode (.*)$")
+    public void theUserShouldSeeSearchResultMessageForPromoCode(String searchResultMessage, String validity, String promoCode) {
+        String actualMessage = marsAirHomePage.getSearchResultMessageText();
+
+        String expectedMessage = searchResultMessage.replace("{promoCode}", promoCode);
+
+        if ("valid".equalsIgnoreCase(validity)) {
+
+            int discount = marsAirHomePage.getDiscount(promoCode);
+
+            expectedMessage = expectedMessage.replace("{discount}", String.valueOf(discount));
+
+        } else if ("invalid".equalsIgnoreCase(validity)) {
+
+            // nothing extra needed
+            // already replaced promoCode above
+
+        } else {
+            // optional fallback (or throw exception)
+            throw new IllegalArgumentException("Unknown validity type: " + validity);
+        }
+
+        SoftAssertionUtil.assertTrue(
+                actualMessage.equals(expectedMessage),
+                "Expected '" + expectedMessage + "' but found '" + actualMessage + "'"
+        );
+    }
+}

@@ -26,20 +26,6 @@ mvn clean verify
 # Run with explicit runtime parameters
 mvn clean verify -Dtest=UICucumberTestRunner -Denvironment=sit -Dbrowser=chrome -Dheadless=false '-Dcucumber.filter.tags=@Regression'
 
-# Run in parallel (single control point)
-# Opens N scenario threads/browsers based on parallel.threads
-mvn clean verify -Dparallel.threads=2
-
-# Example: parallel + runtime filters
-mvn clean verify -Dparallel.threads=3 -Denvironment=uat -Dbrowser=chrome -Dheadless=true '-Dcucumber.filter.tags=@Regression'
-```
-
-## Parallel Execution Notes
-- `@DataProvider(parallel = true)` is enabled in the runner.
-- Surefire maps `dataproviderthreadcount` to `parallel.threads` from `pom.xml`.
-- Default is `parallel.threads=1` (single-browser behavior).
-- Increase only via CLI when needed: `-Dparallel.threads=<N>`.
-
 ## Reporting and Outputs
 
 | Output | Location |

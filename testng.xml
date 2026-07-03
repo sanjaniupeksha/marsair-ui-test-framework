@@ -63,7 +63,7 @@
         <parameter name="environment" value="sit"/>
         <parameter name="browser" value="chrome"/>
         <parameter name="headless" value="false"/>
-        <parameter name="tags" value="@Regression"/>
+        <parameter name="tags" value="@Sanity"/>
 
         <!-- if true, each scenario gets its own WebDriver instance (driver is quit after scenario) -->
         <parameter name="parallelBrowserReuse" value="false"/>
